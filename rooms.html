@@ -6,6 +6,24 @@
 <title>Rooms &amp; Rates – Redcliffe View</title>
 <meta name="description" content="The Channel Room and The Study — two private rooms at Redcliffe View, Redcliffe Bay. The Channel Room has a Bristol Channel sea view. Check availability and book direct.">
 <link rel="stylesheet" href="styles.css">
+<style>
+  :root {
+    --ldg-bnb-background: #ffffff;
+    --ldg-bnb-border-radius: 0.42em;
+    --ldg-bnb-box-shadow: 0px 24px 54px 0px rgba(0, 0, 0, 0.1);
+    --ldg-bnb-padding: 14px;
+    --ldg-bnb-input-background: #ffffff;
+    --ldg-bnb-button-border-radius: 3.58em;
+    --ldg-bnb-color-primary: #fac600;
+    --ldg-bnb-color-primary-lighter: #fde380;
+    --ldg-bnb-color-primary-darker: #7d6300;
+    --ldg-bnb-color-primary-contrast: #333333;
+    --ldg-component-calendar-cell-selection-bg-color: #fac600;
+  }
+  #lodgify-book-now-box {
+    width: 100%;
+  }
+</style>
 </head>
 <body>
 
@@ -57,7 +75,16 @@
         <li>Shared kitchen access (fridge &amp; stove, within reason)</li>
       </ul>
       <div class="booking-widget-slot">
-        Live availability &amp; secure payment coming shortly — booking widget to be embedded here.
+        <div
+          id="lodgify-book-now-box"
+          data-rental-id="827238"
+          data-website-id="667056"
+          data-slug="evan---woolcock"
+          data-language-code="en"
+          data-new-tab="true"
+          data-version="stable"
+          data-has-guests-breakdown
+        ></div>
       </div>
     </aside>
   </div>
@@ -88,7 +115,16 @@
         <li>Shared kitchen access (fridge &amp; stove, within reason)</li>
       </ul>
       <div class="booking-widget-slot">
-        Live availability &amp; secure payment coming shortly — booking widget to be embedded here.
+        <div
+          id="lodgify-book-now-box"
+          data-rental-id="827253"
+          data-website-id="667056"
+          data-slug="evan---woolcock"
+          data-language-code="en"
+          data-new-tab="true"
+          data-version="stable"
+          data-has-guests-breakdown
+        ></div>
       </div>
     </aside>
   </div>
@@ -172,5 +208,6 @@
   </div>
 </footer>
 
+<script src="https://app.lodgify.com/book-now-box/stable/renderBookNowBox.js" defer></script>
 </body>
 </html>
