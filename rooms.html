@@ -7,11 +7,73 @@
 <meta name="description" content="The Channel Room and The Study — two private rooms at Redcliffe View, Redcliffe Bay. The Channel Room has a Bristol Channel sea view. Check availability and book direct.">
 <link rel="stylesheet" href="styles.css">
 <style>
-  .booking-widget-slot iframe {
-    width: 100%;
-    border: none;
-    max-width: 100%;
+  .book-box {
+    margin-top: 26px;
+    padding: 22px 20px;
+    background: var(--cream);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+  }
+  .book-box h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    color: var(--sea-dark);
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+  .book-field { margin-bottom: 14px; }
+  .book-field label {
     display: block;
+    font-size: 0.72rem;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--sea);
+    margin-bottom: 5px;
+  }
+  .book-field input,
+  .book-field select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: #fff;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.92rem;
+    color: var(--ink);
+  }
+  .book-field input:focus,
+  .book-field select:focus {
+    outline: none;
+    border-color: var(--terracotta);
+  }
+  .book-btn {
+    display: block;
+    width: 100%;
+    margin-top: 18px;
+    padding: 13px 22px;
+    background: var(--terracotta);
+    color: #fff;
+    border: none;
+    border-radius: 3px;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .book-btn:hover { background: var(--terracotta-dark); }
+  .book-note {
+    margin-top: 12px;
+    font-size: 0.78rem;
+    color: #6c757a;
+    line-height: 1.5;
+  }
+  .book-error {
+    margin-top: 10px;
+    font-size: 0.82rem;
+    color: #b3402c;
+    display: none;
   }
 </style>
 </head>
@@ -64,8 +126,26 @@
         <li>Shared garden deck &amp; gazebo (summer months, weather permitting)</li>
         <li>Shared kitchen access (fridge &amp; stove, within reason)</li>
       </ul>
-      <div class="booking-widget-slot">
-        <iframe src="https://beds24.com/booking2.php?propid=342917&amp;roomid=708313" height="800" title="Book The Channel Room"></iframe>
+      <div class="book-box" data-room="708313" data-other="708314">
+        <h4>Book The Channel Room</h4>
+        <div class="book-field">
+          <label for="ci-channel">Check in</label>
+          <input type="date" id="ci-channel" class="bb-checkin">
+        </div>
+        <div class="book-field">
+          <label for="co-channel">Check out</label>
+          <input type="date" id="co-channel" class="bb-checkout">
+        </div>
+        <div class="book-field">
+          <label for="gu-channel">Guests</label>
+          <select id="gu-channel" class="bb-guests">
+            <option value="1">1 guest &mdash; £55/night</option>
+            <option value="2" selected>2 guests &mdash; £65/night</option>
+          </select>
+        </div>
+        <button type="button" class="book-btn">Book This Room</button>
+        <p class="book-error"></p>
+        <p class="book-note">You'll go straight to checkout with these dates already selected. Payment is taken in full at booking. Free cancellation up to 48 hours before arrival.</p>
       </div>
     </aside>
   </div>
@@ -95,8 +175,26 @@
         <li>Shared garden deck &amp; gazebo (summer months, weather permitting)</li>
         <li>Shared kitchen access (fridge &amp; stove, within reason)</li>
       </ul>
-      <div class="booking-widget-slot">
-        <iframe src="https://beds24.com/booking2.php?propid=342917&amp;roomid=708314" height="800" title="Book The Study"></iframe>
+      <div class="book-box" data-room="708314" data-other="708313">
+        <h4>Book The Study</h4>
+        <div class="book-field">
+          <label for="ci-study">Check in</label>
+          <input type="date" id="ci-study" class="bb-checkin">
+        </div>
+        <div class="book-field">
+          <label for="co-study">Check out</label>
+          <input type="date" id="co-study" class="bb-checkout">
+        </div>
+        <div class="book-field">
+          <label for="gu-study">Guests</label>
+          <select id="gu-study" class="bb-guests">
+            <option value="1">1 guest &mdash; £45/night</option>
+            <option value="2" selected>2 guests &mdash; £55/night</option>
+          </select>
+        </div>
+        <button type="button" class="book-btn">Book This Room</button>
+        <p class="book-error"></p>
+        <p class="book-note">You'll go straight to checkout with these dates already selected. Payment is taken in full at booking. Free cancellation up to 48 hours before arrival.</p>
       </div>
     </aside>
   </div>
@@ -179,6 +277,103 @@
     <div class="footer-bottom">&copy; 2026 Redcliffe View. All rights reserved.</div>
   </div>
 </footer>
+
+<script>
+(function () {
+  var PROPID = '342917';
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  // "2026-09-14" -> {y:2026, m:9, d:14}
+  function parts(str) {
+    var p = str.split('-');
+    return { y: +p[0], m: +p[1], d: +p[2] };
+  }
+
+  // Nights between two yyyy-mm-dd strings, timezone-safe
+  function nightsBetween(a, b) {
+    var pa = parts(a), pb = parts(b);
+    var ta = Date.UTC(pa.y, pa.m - 1, pa.d);
+    var tb = Date.UTC(pb.y, pb.m - 1, pb.d);
+    return Math.round((tb - ta) / 86400000);
+  }
+
+  // Beds24 wants the unpadded form for the *_hide fields
+  function loose(str) {
+    var p = parts(str);
+    return p.y + '-' + p.m + '-' + p.d;
+  }
+
+  function todayStr() {
+    var n = new Date();
+    return n.getFullYear() + '-' + pad(n.getMonth() + 1) + '-' + pad(n.getDate());
+  }
+
+  var boxes = document.querySelectorAll('.book-box');
+
+  Array.prototype.forEach.call(boxes, function (box) {
+    var checkin  = box.querySelector('.bb-checkin');
+    var checkout = box.querySelector('.bb-checkout');
+    var guests   = box.querySelector('.bb-guests');
+    var button   = box.querySelector('.book-btn');
+    var error    = box.querySelector('.book-error');
+
+    // Don't let anyone pick a date in the past
+    var min = todayStr();
+    checkin.min = min;
+    checkout.min = min;
+
+    // Moving check-in forward drags check-out with it
+    checkin.addEventListener('change', function () {
+      if (!checkin.value) return;
+      checkout.min = checkin.value;
+      if (!checkout.value || nightsBetween(checkin.value, checkout.value) < 1) {
+        var p = parts(checkin.value);
+        var next = new Date(Date.UTC(p.y, p.m - 1, p.d + 1));
+        checkout.value = next.getUTCFullYear() + '-' +
+                         pad(next.getUTCMonth() + 1) + '-' +
+                         pad(next.getUTCDate());
+      }
+    });
+
+    function fail(msg) {
+      error.textContent = msg;
+      error.style.display = 'block';
+    }
+
+    button.addEventListener('click', function () {
+      error.style.display = 'none';
+
+      if (!checkin.value || !checkout.value) {
+        return fail('Please choose both a check-in and a check-out date.');
+      }
+
+      var nights = nightsBetween(checkin.value, checkout.value);
+      if (nights < 1) {
+        return fail('Your check-out date needs to be after your check-in date.');
+      }
+
+      var room  = box.getAttribute('data-room');
+      var other = box.getAttribute('data-other');
+      var g     = guests.value;
+
+      var q = [
+        'propid=' + PROPID,
+        'checkin=' + checkin.value,
+        'checkin_hide=' + loose(checkin.value),
+        'checkout_hide=' + loose(checkout.value),
+        'numnight=' + nights,
+        'sr1-' + room + '=1',
+        'naa1-1-' + room + '=' + g,
+        'sr1-' + other + '=0',
+        'naa1-1-' + other + '=2'
+      ].join('&');
+
+      window.location.href = 'https://beds24.com/booking2.php?' + q;
+    });
+  });
+})();
+</script>
 
 </body>
 </html>
